@@ -1,0 +1,1682 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Harcama &amp; Devir</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-elevated: #0f172a;
+      --card: #131f37;
+      --card-soft: #1a2946;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 30px rgba(2, 6, 23, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.13), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 42px;
+    }
+
+    /* Loading Overlay */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.22s ease;
+    }
+
+    .loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(52, 211, 153, 0.2);
+      border-top-color: var(--emerald-bright);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.error {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
+
+    .toast.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .toast-undo {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e1c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 1px 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn:hover { background: var(--card-soft); }
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--emerald-bright);
+    }
+
+    /* Storage Status Pill */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .status-pill:active { transform: scale(0.97); }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-pill.cloud {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--emerald-soft);
+      color: #d1fae5;
+    }
+    .status-pill.cloud .status-dot { background: var(--emerald-bright); box-shadow: 0 0 8px var(--emerald-bright); }
+
+    .status-pill.local {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--blue-soft);
+      color: #e0f2fe;
+    }
+    .status-pill.local .status-dot { background: var(--blue); }
+
+    .status-pill.memory {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--amber-soft);
+      color: #fde68a;
+    }
+    .status-pill.memory .status-dot { background: var(--amber); }
+
+    .status-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #ecfdf5;
+      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.35);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .balance-card {
+      background: linear-gradient(155deg, #102a2e 0%, #111c34 55%, #0e192d 100%);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .balance-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .label-emerald {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--emerald-bright);
+      text-transform: uppercase;
+    }
+
+    .balance-amount {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 0;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .balance-amount.negative { color: #fda4af; }
+
+    .limit-meta { text-align: right; }
+    .limit-meta .label-muted { font-size: 11px; color: var(--muted); }
+    .limit-meta .limit-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .progress-row .spent-text {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-row .pct-text {
+      color: var(--emerald-bright);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(7, 13, 25, 0.8);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .progress-fill.danger { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+    .rollover-pill {
+      margin-top: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #d1fae5;
+      font-weight: 600;
+    }
+
+    /* Section & Form */
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .chip-price {
+      color: var(--emerald-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .input:focus, .textarea:focus { border-color: var(--emerald); }
+    .input::placeholder, .textarea::placeholder { color: #64748b; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e1c;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-outline {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-outline:hover { background: var(--card-soft); }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px dashed rgba(52, 211, 153, 0.48);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: rgba(16, 185, 129, 0.08);
+      color: #a7f3d0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary:hover { background: rgba(16, 185, 129, 0.16); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Expense List */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .expense-info { min-width: 0; }
+    .expense-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .expense-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fda4af;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      background: var(--danger-soft);
+      color: #fda4af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* History Accordion */
+    .history-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .history-item:last-child { margin-bottom: 0; }
+
+    .history-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .history-date { font-size: 13px; font-weight: 700; color: var(--text); }
+    .history-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .history-meta-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .h-box {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .h-box .h-label { color: var(--muted); margin-bottom: 2px; }
+    .h-box .h-val {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .h-box .h-val.spent { color: #fda4af; }
+    .h-box .h-val.remain { color: var(--emerald-bright); }
+    .h-box .h-val.neg { color: #fda4af; }
+
+    .history-details {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      background: rgba(7, 13, 25, 0.45);
+      display: none;
+    }
+    .history-item.open .history-details { display: block; }
+
+    .hd-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+    }
+    .hd-row:last-child { border-bottom: none; }
+
+    /* Modal */
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 120;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-section { margin-bottom: 14px; }
+    .modal-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .btn-danger-outline {
+      width: 100%;
+      border: 1px solid rgba(244, 63, 94, 0.48);
+      background: var(--danger-soft);
+      color: #fecdd3;
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .info-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 380px) {
+      .form-grid, .chips, .btn-row { grid-template-columns: 1fr; }
+      .balance-amount { font-size: 31px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOADING -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="spinner"></div>
+    <div style="font-size:13px; color:#cbd5e1; font-weight:600;">Veriler yükleniyor...</div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-badge">₺</div>
+        <div>
+          <h1 class="brand-title">Harcama &amp; Devir</h1>
+          <p id="activeDateLabel" class="brand-date">18 Aralık 2026 Cuma</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnSettings" type="button" class="icon-btn" title="Ayarlar" aria-label="Ayarlar">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- STORAGE STATUS -->
+    <div class="status-bar">
+      <button id="storagePill" type="button" class="status-pill local">
+        <span class="status-dot"></span>
+        <span id="storagePillText">Kontrol ediliyor...</span>
+      </button>
+      <span id="lastSavedLabel" class="status-hint"></span>
+    </div>
+
+    <!-- TABS -->
+    <nav class="tabs" aria-label="Görünüm Seçimi">
+      <button id="tabToday" type="button" class="tab-btn active">Bugün</button>
+      <button id="tabHistory" type="button" class="tab-btn">
+        Geçmiş &amp; Devirler
+        <span id="historyBadge" class="badge">0</span>
+      </button>
+    </nav>
+
+    <!-- TODAY VIEW -->
+    <main id="viewToday">
+      <section class="card balance-card">
+        <div class="balance-top">
+          <div>
+            <div class="label-emerald">Kalan Bakiye</div>
+            <div id="remainingAmount" class="balance-amount">438,00 TL</div>
+          </div>
+          <div class="limit-meta">
+            <div class="label-muted">Bugünkü Limit</div>
+            <div id="openingBalanceAmount" class="limit-val">438,00 TL</div>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <span id="spentSummary" class="spent-text">Harcanan: 0,00 TL</span>
+          <span id="percentRemaining" class="pct-text">%100 kaldı</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 100%"></div>
+        </div>
+
+        <div class="rollover-pill">
+          <span id="nextRolloverNote">Sonraki 00:00'da +219,00 TL eklenecek</span>
+        </div>
+      </section>
+
+      <!-- QUICK ADD & CUSTOM FORM -->
+      <section class="card">
+        <h2 class="section-title">Hızlı Harcama Ekle</h2>
+        <div class="chips">
+          <button type="button" class="chip" data-title="Kahve" data-amount="55">
+            <span>Kahve</span><span class="chip-price">55 TL</span>
+          </button>
+          <button type="button" class="chip" data-title="Yemek" data-amount="150">
+            <span>Yemek</span><span class="chip-price">150 TL</span>
+          </button>
+          <button type="button" class="chip" data-title="Ulaşım" data-amount="25">
+            <span>Ulaşım</span><span class="chip-price">25 TL</span>
+          </button>
+          <button type="button" class="chip" data-title="Su / Atıştırmalık" data-amount="25">
+            <span>Su / Atıştırmalık</span><span class="chip-price">25 TL</span>
+          </button>
+        </div>
+
+        <h2 class="section-title" style="margin-top:6px;">Özel Harcama</h2>
+        <form id="expenseForm" autocomplete="off">
+          <div class="form-grid">
+            <input id="inputTitle" class="input" type="text" placeholder="Açıklama (ör. Büyük boy americano)" maxlength="70" required />
+            <input id="inputAmount" class="input" type="text" inputmode="decimal" placeholder="Tutar (TL)" required />
+          </div>
+          <button type="submit" class="btn-primary">Harcamayı Ekle</button>
+        </form>
+      </section>
+
+      <!-- EXPENSE LIST -->
+      <section class="card">
+        <div class="section-title">
+          <span>Bugünün Harcamaları</span>
+          <span id="expenseCountLabel" style="font-size:12px; color:#94a3b8;">0 kayıt</span>
+        </div>
+        <div id="expenseList" class="expense-list"></div>
+      </section>
+
+      <!-- SIMULATE NEXT DAY -->
+      <button id="btnSimulateNextDay" type="button" class="btn-secondary">
+        <span>🌙</span>
+        <span>00:00 Sonraki Günü Simüle Et (+<span id="simAmountLabel">219,00</span> TL)</span>
+      </button>
+    </main>
+
+    <!-- HISTORY VIEW -->
+    <section id="viewHistory" class="card hidden">
+      <div class="section-title">
+        <span>Geçmiş &amp; Devirler</span>
+        <span id="historySummaryLabel" style="font-size:12px; color:#94a3b8;">0 gün</span>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Ayarlar &amp; Yedekleme</h3>
+        <button id="closeSettings" type="button" class="close-btn" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="modal-section">
+        <label for="inputDailyIncrement" class="modal-label">Günlük 00:00'da Eklenecek Tutar (TL)</label>
+        <input id="inputDailyIncrement" class="input" type="text" inputmode="decimal" />
+      </div>
+
+      <div class="modal-section">
+        <label for="inputManualRemaining" class="modal-label">Bugünkü Kalan Bakiyeyi Manuel Düzelt (TL)</label>
+        <input id="inputManualRemaining" class="input" type="text" inputmode="decimal" />
+      </div>
+
+      <div class="modal-section">
+        <button id="btnSaveSettings" type="button" class="btn-primary">Ayarları Kaydet</button>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="modal-section">
+        <label class="modal-label">Yedek Kodu (Verilerini Koru &amp; Taşı)</label>
+        <textarea id="backupArea" class="textarea" placeholder="Yedek almak için 'Yedek Kodu Kopyala'ya bas veya geri yüklemek için kodunu buraya yapıştır..."></textarea>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="btnExportBackup" type="button" class="btn-outline">Yedek Kodu Kopyala</button>
+          <button id="btnImportBackup" type="button" class="btn-outline">Yapıştır &amp; Geri Yükle</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="modal-section" style="margin-bottom:0;">
+        <button id="btnOpenResetConfirm" type="button" class="btn-danger-outline">
+          18 Aralık 2026 / 438,00 TL Başlangıcına Sıfırla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORAGE INFO MODAL -->
+  <div id="storageInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Kayıt Durumu</h3>
+        <button id="closeStorageInfo" type="button" class="close-btn" aria-label="Kapat">×</button>
+      </div>
+      <div id="storageInfoBody" class="info-box"></div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div id="resetConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Sıfırlamayı Onayla</h3>
+        <button id="closeResetConfirm" type="button" class="close-btn" aria-label="Kapat">×</button>
+      </div>
+      <p style="font-size:13px; color:#cbd5e1; margin:0 0 14px;">
+        Tüm harcamalar ve geçmiş günler silinerek uygulama <strong>18 Aralık 2026 / 438,00 TL</strong> başlangıç durumuna döndürülecek. Emin misin?
+      </p>
+      <div class="btn-row">
+        <button id="btnCancelReset" type="button" class="btn-outline">Vazgeç</button>
+        <button id="btnConfirmReset" type="button" class="btn-danger-outline">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const STORAGE_KEY = "harcama_devir_state_v3";
+    const TEST_KEY = "__harcama_devir_ls_test__";
+    const BASELINE_DATE = "2026-12-18";
+    const INITIAL_OPENING_BALANCE = 438.0;
+    const DEFAULT_DAILY_INCREMENT = 219.0;
+
+    const MONTHS_TR = [
+      "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+      "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    ];
+    const DAYS_TR = [
+      "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"
+    ];
+
+    // App State
+    let state = createDefaultState();
+    let storageMode = "memory"; // "cloud" | "local" | "memory"
+    let firebaseCtx = null; // { db, docRef, setDoc, getDoc }
+    let lastDeleted = null;
+
+    // Helpers
+    function round2(val) {
+      return Math.round((Number(val) || 0) * 100) / 100;
+    }
+
+    function parseMoney(raw) {
+      const cleaned = String(raw || "").trim().replace(/\s+/g, "").replace(",", ".");
+      return parseFloat(cleaned);
+    }
+
+    function formatTL(val) {
+      const num = Number(val) || 0;
+      const sign = num < 0 ? "-" : "";
+      const absFixed = Math.abs(num).toFixed(2).replace(".", ",");
+      const parts = absFixed.split(",");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return sign + parts[0] + "," + parts[1] + " TL";
+    }
+
+    function formatNumPlain(val) {
+      return round2(val).toFixed(2).replace(".", ",");
+    }
+
+    function parseYMD(str) {
+      const p = String(str || BASELINE_DATE).split("-").map(Number);
+      if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) {
+        return { y: 2026, m: 12, d: 18 };
+      }
+      return { y: p[0], m: p[1], d: p[2] };
+    }
+
+    function toUTCms(ymdStr) {
+      const { y, m, d } = parseYMD(ymdStr);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function diffDaysUTC(fromYMD, toYMD) {
+      const msPerDay = 86400000;
+      return Math.floor((toUTCms(toYMD) - toUTCms(fromYMD)) / msPerDay);
+    }
+
+    function addDaysYMD(ymdStr, days) {
+      const dt = new Date(toUTCms(ymdStr) + days * 86400000);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLocalTodayYMD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateTR(ymdStr) {
+      const { y, m, d } = parseYMD(ymdStr);
+      const dt = new Date(y, m - 1, d);
+      return `${d} ${MONTHS_TR[m - 1]} ${y} ${DAYS_TR[dt.getDay()]}`;
+    }
+
+    function createDefaultState() {
+      return {
+        currentDate: BASELINE_DATE,
+        openingBalance: INITIAL_OPENING_BALANCE,
+        dailyIncrement: DEFAULT_DAILY_INCREMENT,
+        expenses: [],
+        history: [],
+        lastUpdated: new Date().toISOString()
+      };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object") return createDefaultState();
+      return {
+        currentDate: typeof raw.currentDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.currentDate)
+          ? raw.currentDate
+          : BASELINE_DATE,
+        openingBalance: typeof raw.openingBalance === "number" && isFinite(raw.openingBalance)
+          ? round2(raw.openingBalance)
+          : INITIAL_OPENING_BALANCE,
+        dailyIncrement: typeof raw.dailyIncrement === "number" && isFinite(raw.dailyIncrement) && raw.dailyIncrement >= 0
+          ? round2(raw.dailyIncrement)
+          : DEFAULT_DAILY_INCREMENT,
+        expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
+        history: Array.isArray(raw.history) ? raw.history : [],
+        lastUpdated: typeof raw.lastUpdated === "string" ? raw.lastUpdated : new Date().toISOString()
+      };
+    }
+
+    function getTotalSpent(expensesArr) {
+      const list = Array.isArray(expensesArr) ? expensesArr : state.expenses;
+      return round2(list.reduce((acc, it) => acc + (Number(it.amount) || 0), 0));
+    }
+
+    // DST-safe rollover using UTC calendar day difference
+    function advanceOneDay(isManual) {
+      const spent = getTotalSpent(state.expenses);
+      const closingBalance = round2(state.openingBalance - spent);
+      const added = round2(state.dailyIncrement);
+      const nextOpening = round2(closingBalance + added);
+
+      state.history.unshift({
+        date: state.currentDate,
+        openingBalance: round2(state.openingBalance),
+        spent,
+        closingBalance,
+        rolloverAdded: added,
+        nextOpening,
+        expenses: state.expenses.slice()
+      });
+
+      state.currentDate = addDaysYMD(state.currentDate, 1);
+      state.openingBalance = nextOpening;
+      state.expenses = [];
+      state.lastUpdated = new Date().toISOString();
+
+      if (isManual) {
+        showToast(`Yeni gün: ${formatTL(closingBalance)} + ${formatTL(added)} = ${formatTL(nextOpening)}`);
+      }
+    }
+
+    function catchUpRollover() {
+      const todayYMD = getLocalTodayYMD();
+      const daysBehind = diffDaysUTC(state.currentDate, todayYMD);
+      if (daysBehind <= 0) return false;
+
+      const cap = Math.min(daysBehind, 365);
+      for (let i = 0; i < cap; i++) {
+        advanceOneDay(false);
+      }
+      showToast(`${cap} gün devredildi. Güncel limit: ${formatTL(state.openingBalance)}`);
+      return true;
+    }
+
+    // Persistence verification & Hybrid Storage
+    function testLocalStorage() {
+      try {
+        const probe = String(Date.now());
+        window.localStorage.setItem(TEST_KEY, probe);
+        const read = window.localStorage.getItem(TEST_KEY);
+        window.localStorage.removeItem(TEST_KEY);
+        return read === probe;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function readLocal() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return normalizeState(JSON.parse(raw));
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeLocal(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function initFirebaseIfAvailable() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          return null;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "harcama-devir-app";
+
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        const app = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await authMod.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await authMod.signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return null;
+
+        const docRef = fsMod.doc(db, "artifacts", appId, "users", user.uid, "budget", "state");
+        return { db, docRef, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function persistState(silent) {
+      state.lastUpdated = new Date().toISOString();
+      if (storageMode === "cloud" && firebaseCtx) {
+        try {
+          await firebaseCtx.setDoc(firebaseCtx.docRef, state);
+          writeLocal(state);
+          updateSavedTimestamp();
+          if (!silent) showToast("Buluta kaydedildi");
+          return;
+        } catch (err) {
+          // Bulut yazılamazsa cihaz kaydına düş
+          const ok = writeLocal(state);
+          storageMode = ok ? "local" : "memory";
+          renderStorageStatus();
+        }
+      }
+      if (storageMode === "local") {
+        const ok = writeLocal(state);
+        if (!ok) {
+          storageMode = "memory";
+          renderStorageStatus();
+          if (!silent) showToast("Geçici bellekte çalışılıyor (Kaydedilemedi)", "warn");
+          return;
+        }
+        updateSavedTimestamp();
+        if (!silent) showToast("Kaydedildi");
+        return;
+      }
+      if (!silent) showToast("Geçici bellek: Gir-çıkta sıfırlanabilir", "warn");
+    }
+
+    function updateSavedTimestamp() {
+      const el = document.getElementById("lastSavedLabel");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = "Son kayıt: " +
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0");
+    }
+
+    // DOM Elements
+    const els = {
+      loadingScreen: document.getElementById("loadingScreen"),
+      toastWrap: document.getElementById("toastWrap"),
+      activeDateLabel: document.getElementById("activeDateLabel"),
+      storagePill: document.getElementById("storagePill"),
+      storagePillText: document.getElementById("storagePillText"),
+      tabToday: document.getElementById("tabToday"),
+      tabHistory: document.getElementById("tabHistory"),
+      historyBadge: document.getElementById("historyBadge"),
+      viewToday: document.getElementById("viewToday"),
+      viewHistory: document.getElementById("viewHistory"),
+      remainingAmount: document.getElementById("remainingAmount"),
+      openingBalanceAmount: document.getElementById("openingBalanceAmount"),
+      spentSummary: document.getElementById("spentSummary"),
+      percentRemaining: document.getElementById("percentRemaining"),
+      progressFill: document.getElementById("progressFill"),
+      nextRolloverNote: document.getElementById("nextRolloverNote"),
+      simAmountLabel: document.getElementById("simAmountLabel"),
+      expenseForm: document.getElementById("expenseForm"),
+      inputTitle: document.getElementById("inputTitle"),
+      inputAmount: document.getElementById("inputAmount"),
+      expenseCountLabel: document.getElementById("expenseCountLabel"),
+      expenseList: document.getElementById("expenseList"),
+      btnSimulateNextDay: document.getElementById("btnSimulateNextDay"),
+      historySummaryLabel: document.getElementById("historySummaryLabel"),
+      historyList: document.getElementById("historyList"),
+      btnSettings: document.getElementById("btnSettings"),
+      settingsModal: document.getElementById("settingsModal"),
+      closeSettings: document.getElementById("closeSettings"),
+      inputDailyIncrement: document.getElementById("inputDailyIncrement"),
+      inputManualRemaining: document.getElementById("inputManualRemaining"),
+      btnSaveSettings: document.getElementById("btnSaveSettings"),
+      backupArea: document.getElementById("backupArea"),
+      btnExportBackup: document.getElementById("btnExportBackup"),
+      btnImportBackup: document.getElementById("btnImportBackup"),
+      btnOpenResetConfirm: document.getElementById("btnOpenResetConfirm"),
+      storageInfoModal: document.getElementById("storageInfoModal"),
+      closeStorageInfo: document.getElementById("closeStorageInfo"),
+      storageInfoBody: document.getElementById("storageInfoBody"),
+      resetConfirmModal: document.getElementById("resetConfirmModal"),
+      closeResetConfirm: document.getElementById("closeResetConfirm"),
+      btnCancelReset: document.getElementById("btnCancelReset"),
+      btnConfirmReset: document.getElementById("btnConfirmReset")
+    };
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "ok", undoFn = null) {
+      const el = document.createElement("div");
+      el.className = "toast" + (type === "error" ? " error" : type === "warn" ? " warn" : "");
+      const span = document.createElement("span");
+      span.textContent = message;
+      el.appendChild(span);
+
+      if (typeof undoFn === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo";
+        btn.textContent = "Geri Al";
+        btn.addEventListener("click", () => {
+          undoFn();
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+        el.appendChild(btn);
+      }
+
+      els.toastWrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-6px)";
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 240);
+      }, undoFn ? 4000 : 2600);
+    }
+
+    function renderStorageStatus() {
+      els.storagePill.className = "status-pill " + storageMode;
+      if (storageMode === "cloud") {
+        els.storagePillText.textContent = "Bulut Kayıtlı";
+      } else if (storageMode === "local") {
+        els.storagePillText.textContent = "Cihazda Kayıtlı";
+      } else {
+        els.storagePillText.textContent = "Geçici Bellek (Kaydedilmiyor)";
+      }
+    }
+
+    function render() {
+      renderStorageStatus();
+      const spent = getTotalSpent(state.expenses);
+      const remaining = round2(state.openingBalance - spent);
+      const pct = state.openingBalance > 0
+        ? Math.round((remaining / state.openingBalance) * 100)
+        : (remaining < 0 ? 0 : 100);
+      const clampedPct = Math.max(0, Math.min(100, pct));
+
+      els.activeDateLabel.textContent = formatDateTR(state.currentDate);
+      els.remainingAmount.textContent = formatTL(remaining);
+      els.remainingAmount.classList.toggle("negative", remaining < 0);
+      els.openingBalanceAmount.textContent = formatTL(state.openingBalance);
+      els.spentSummary.textContent = "Harcanan: " + formatTL(spent);
+      els.percentRemaining.textContent = "%" + Math.max(0, pct) + " kaldı";
+      els.progressFill.style.width = clampedPct + "%";
+      els.progressFill.className = "progress-fill" + (remaining < 0 ? " danger" : pct <= 25 ? " warn" : "");
+      els.nextRolloverNote.textContent = `Sonraki 00:00'da +${formatTL(state.dailyIncrement)} eklenecek`;
+      els.simAmountLabel.textContent = formatNumPlain(state.dailyIncrement);
+
+      // Today expenses
+      els.expenseCountLabel.textContent = `${state.expenses.length} kayıt`;
+      if (state.expenses.length === 0) {
+        els.expenseList.innerHTML = '<div class="empty-state">Bugün henüz harcama eklenmedi.</div>';
+      } else {
+        els.expenseList.innerHTML = state.expenses.map((item) => `
+          <div class="expense-item">
+            <div class="expense-info">
+              <div class="expense-title">${escapeHtml(item.title)}</div>
+              <div class="expense-time">${escapeHtml(item.time || "")}</div>
+            </div>
+            <div class="expense-right">
+              <span class="expense-amount">-${formatTL(item.amount)}</span>
+              <button type="button" class="del-btn" data-id="${escapeHtml(item.id)}" aria-label="Sil">×</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // History
+      els.historyBadge.textContent = String(state.history.length);
+      els.historySummaryLabel.textContent = `${state.history.length} gün`;
+      if (state.history.length === 0) {
+        els.historyList.innerHTML = '<div class="empty-state">Henüz devir kaydı yok. 00:00 geçtiğinde veya simüle ettiğinde geçmiş günler burada listelenir.</div>';
+      } else {
+        els.historyList.innerHTML = state.history.map((h, idx) => {
+          const exps = Array.isArray(h.expenses) ? h.expenses : [];
+          const detailsHtml = exps.length === 0
+            ? '<div style="font-size:12px; color:#94a3b8;">Bu gün harcama yapılmadı.</div>'
+            : exps.map((e) => `
+                <div class="hd-row">
+                  <span>${escapeHtml(e.time || "")} · ${escapeHtml(e.title)}</span>
+                  <span style="color:#fda4af; font-weight:700;">-${formatTL(e.amount)}</span>
+                </div>
+              `).join("");
+
+          return `
+            <div class="history-item" data-hidx="${idx}">
+              <button type="button" class="history-toggle">
+                <div class="history-head">
+                  <span class="history-date">${escapeHtml(formatDateTR(h.date))}</span>
+                  <span class="history-pill">+${formatTL(h.rolloverAdded)} devir</span>
+                </div>
+                <div class="history-meta-line">
+                  Başlangıç: ${formatTL(h.openingBalance)} → Ertesi gün: ${formatTL(h.nextOpening)} (${exps.length} harcama)
+                </div>
+                <div class="history-grid">
+                  <div class="h-box"><div class="h-label">Limit</div><div class="h-val">${formatTL(h.openingBalance)}</div></div>
+                  <div class="h-box"><div class="h-label">Harcanan</div><div class="h-val spent">${formatTL(h.spent)}</div></div>
+                  <div class="h-box"><div class="h-label">Kalan</div><div class="h-val ${h.closingBalance < 0 ? "neg" : "remain"}">${formatTL(h.closingBalance)}</div></div>
+                </div>
+              </button>
+              <div class="history-details">${detailsHtml}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function addExpense(title, amount) {
+      const cleanTitle = String(title || "").trim();
+      const cleanAmount = round2(amount);
+      if (!cleanTitle || isNaN(cleanAmount) || cleanAmount <= 0) {
+        showToast("Lütfen geçerli bir açıklama ve tutar gir.", "error");
+        return;
+      }
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      state.expenses.unshift({
+        id: "e_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+        title: cleanTitle,
+        amount: cleanAmount,
+        time: timeStr
+      });
+      render();
+      await persistState(false);
+    }
+
+    // Event Listeners
+    els.tabToday.addEventListener("click", () => {
+      els.tabToday.classList.add("active");
+      els.tabHistory.classList.remove("active");
+      els.viewToday.classList.remove("hidden");
+      els.viewHistory.classList.add("hidden");
+    });
+
+    els.tabHistory.addEventListener("click", () => {
+      els.tabHistory.classList.add("active");
+      els.tabToday.classList.remove("active");
+      els.viewHistory.classList.remove("hidden");
+      els.viewToday.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const title = chip.getAttribute("data-title");
+        const amount = parseFloat(chip.getAttribute("data-amount"));
+        addExpense(title, amount);
+      });
+    });
+
+    els.expenseForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = els.inputTitle.value;
+      const amount = parseMoney(els.inputAmount.value);
+      if (!title.trim() || isNaN(amount) || amount <= 0) {
+        showToast("Lütfen geçerli bir açıklama ve tutar gir.", "error");
+        return;
+      }
+      els.inputTitle.value = "";
+      els.inputAmount.value = "";
+      await addExpense(title, amount);
+    });
+
+    els.expenseList.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".del-btn");
+      if (!btn) return;
+      const id = btn.getAttribute("data-id");
+      const idx = state.expenses.findIndex((it) => it.id === id);
+      if (idx === -1) return;
+      lastDeleted = { item: state.expenses[idx], idx };
+      state.expenses.splice(idx, 1);
+      render();
+      await persistState(true);
+      showToast("Harcama silindi, bakiye iade edildi.", "ok", async () => {
+        if (!lastDeleted) return;
+        state.expenses.splice(lastDeleted.idx, 0, lastDeleted.item);
+        lastDeleted = null;
+        render();
+        await persistState(false);
+      });
+    });
+
+    els.historyList.addEventListener("click", (e) => {
+      const toggle = e.target.closest(".history-toggle");
+      if (!toggle) return;
+      const card = toggle.closest(".history-item");
+      if (card) card.classList.toggle("open");
+    });
+
+    els.btnSimulateNextDay.addEventListener("click", async () => {
+      advanceOneDay(true);
+      render();
+      await persistState(true);
+    });
+
+    // Storage info modal
+    els.storagePill.addEventListener("click", () => {
+      if (storageMode === "cloud") {
+        els.storageInfoBody.innerHTML =
+          "<strong>Bulut Kayıtlı:</strong> Tüm verilerin Firebase bulut hesabında güvenle saklanıyor. Gir-çık yaptığında sıfırlanmaz.";
+      } else if (storageMode === "local") {
+        els.storageInfoBody.innerHTML =
+          "<strong>Cihazda Kayıtlı:</strong> Verilerin bu tarayıcının kalıcı hafızasında (localStorage) saklanıyor. Farklı bir cihaza taşımak için Ayarlar'dan Yedek Kodu kullanabilirsin.";
+      } else {
+        els.storageInfoBody.innerHTML =
+          "<strong>Geçici Bellek (Kaydedilmiyor):</strong> Bu sayfa iframe/kısıtlı modda olduğu için gir-çıkta veriler sıfırlanır. Doğrudan tarayıcı bağlantısından veya GitHub Pages/Netlify üzerinden açın; ya da Ayarlar'dan Yedek Kodu kopyalayın.";
+      }
+      els.storageInfoModal.classList.remove("hidden");
+    });
+    els.closeStorageInfo.addEventListener("click", () => els.storageInfoModal.classList.add("hidden"));
+    els.storageInfoModal.addEventListener("click", (e) => {
+      if (e.target === els.storageInfoModal) els.storageInfoModal.classList.add("hidden");
+    });
+
+    // Settings Modal
+    els.btnSettings.addEventListener("click", () => {
+      const currentRemaining = round2(state.openingBalance - getTotalSpent(state.expenses));
+      els.inputDailyIncrement.value = formatNumPlain(state.dailyIncrement);
+      els.inputManualRemaining.value = formatNumPlain(currentRemaining);
+      els.settingsModal.classList.remove("hidden");
+    });
+    els.closeSettings.addEventListener("click", () => els.settingsModal.classList.add("hidden"));
+    els.settingsModal.addEventListener("click", (e) => {
+      if (e.target === els.settingsModal) els.settingsModal.classList.add("hidden");
+    });
+
+    els.btnSaveSettings.addEventListener("click", async () => {
+      const inc = parseMoney(els.inputDailyIncrement.value);
+      const targetRemaining = parseMoney(els.inputManualRemaining.value);
+      if (isNaN(inc) || inc < 0 || isNaN(targetRemaining)) {
+        showToast("Lütfen geçerli sayısal değerler gir.", "error");
+        return;
+      }
+      state.dailyIncrement = round2(inc);
+      const spent = getTotalSpent(state.expenses);
+      state.openingBalance = round2(targetRemaining + spent);
+      els.settingsModal.classList.add("hidden");
+      render();
+      await persistState(false);
+    });
+
+    // Backup Export / Import (UTF-8 safe Base64)
+    els.btnExportBackup.addEventListener("click", () => {
+      try {
+        const jsonStr = JSON.stringify(state);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        const code = btoa(bin);
+        els.backupArea.value = code;
+        els.backupArea.focus();
+        els.backupArea.select();
+        const copied = document.execCommand("copy");
+        showToast(copied ? "Yedek kodu kopyalandı!" : "Yedek kodu oluşturuldu, kopyalayabilirsin.");
+      } catch (err) {
+        showToast("Yedek kodu oluşturulamadı.", "error");
+      }
+    });
+
+    els.btnImportBackup.addEventListener("click", async () => {
+      const code = (els.backupArea.value || "").trim();
+      if (!code) {
+        showToast("Önce yedek kodunu kutuya yapıştır.", "error");
+        return;
+      }
+      try {
+        let parsed = null;
+        if (code.startsWith("{")) {
+          parsed = JSON.parse(code);
+        } else {
+          const bin = atob(code);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const jsonStr = new TextDecoder().decode(bytes);
+          parsed = JSON.parse(jsonStr);
+        }
+        state = normalizeState(parsed);
+        render();
+        await persistState(false);
+        els.settingsModal.classList.add("hidden");
+        showToast("Yedek başarıyla geri yüklendi!");
+      } catch (err) {
+        showToast("Geçersiz yedek kodu!", "error");
+      }
+    });
+
+    // Reset Confirm Modal
+    els.btnOpenResetConfirm.addEventListener("click", () => {
+      els.resetConfirmModal.classList.remove("hidden");
+    });
+    els.closeResetConfirm.addEventListener("click", () => els.resetConfirmModal.classList.add("hidden"));
+    els.btnCancelReset.addEventListener("click", () => els.resetConfirmModal.classList.add("hidden"));
+    els.resetConfirmModal.addEventListener("click", (e) => {
+      if (e.target === els.resetConfirmModal) els.resetConfirmModal.classList.add("hidden");
+    });
+
+    els.btnConfirmReset.addEventListener("click", async () => {
+      state = createDefaultState();
+      els.resetConfirmModal.classList.add("hidden");
+      els.settingsModal.classList.add("hidden");
+      render();
+      await persistState(false);
+      showToast("18 Aralık 2026 / 438,00 TL başlangıcına sıfırlandı.");
+    });
+
+    // Boot
+    async function boot() {
+      const lsOk = testLocalStorage();
+      const fb = await initFirebaseIfAvailable();
+
+      if (fb) {
+        firebaseCtx = fb;
+        storageMode = "cloud";
+        try {
+          const snap = await fb.getDoc(fb.docRef);
+          if (snap.exists()) {
+            state = normalizeState(snap.data());
+          } else {
+            const localSaved = lsOk ? readLocal() : null;
+            state = localSaved || createDefaultState();
+            await fb.setDoc(fb.docRef, state);
+          }
+        } catch (err) {
+          storageMode = lsOk ? "local" : "memory";
+          state = (lsOk && readLocal()) || createDefaultState();
+        }
+      } else if (lsOk) {
+        storageMode = "local";
+        state = readLocal() || createDefaultState();
+      } else {
+        storageMode = "memory";
+        state = createDefaultState();
+      }
+
+      const rolled = catchUpRollover();
+      render();
+      if (rolled) {
+        await persistState(true);
+      } else if (storageMode !== "memory") {
+        updateSavedTimestamp();
+      }
+
+      els.loadingScreen.classList.add("hidden");
+    }
+
+    boot();
+  </script>
+</body>
+</html>
+```
